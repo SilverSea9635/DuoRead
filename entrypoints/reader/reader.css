@@ -1,0 +1,367 @@
+:root {
+  --gap: clamp(38px, 5.4vw, 84px);
+  --header: 62px;
+}
+::selection {
+  background: var(--tint);
+}
+.top {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  height: var(--header);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.tools {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  padding: 0 clamp(18px, 3.1vw, 64px);
+  gap: 18px;
+}
+.source,
+.status,
+.controls {
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.source {
+  border-left: 1px solid var(--rule);
+  padding-left: 18px;
+  overflow: hidden;
+  flex-shrink: 1;
+}
+.source span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.source:hover {
+  color: var(--accent);
+}
+.status {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.status svg {
+  color: var(--accent);
+}
+.status .lucide-check {
+  color: var(--good);
+}
+.controls {
+  position: relative;
+  flex-shrink: 0;
+  padding-left: 16px;
+  gap: 4px;
+}
+.controls:before {
+  content: '';
+  position: absolute;
+  height: 18px;
+  background: var(--rule);
+  width: 1px;
+  left: 0;
+}
+.controls:first-of-type {
+  margin-left: auto;
+}
+.aa {
+  font:
+    19px Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.04em;
+}
+.font {
+  position: relative;
+}
+.scale {
+  position: absolute;
+  right: -28px;
+  top: 43px;
+  width: 158px;
+  padding: 6px;
+  gap: 3px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 6px 32px #18103914;
+}
+.size {
+  flex: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.size:hover {
+  color: var(--accent);
+}
+.progress {
+  position: absolute;
+  bottom: -1px;
+  background: var(--accent);
+  height: 2px;
+  transition: width 0.3s;
+}
+.fatal {
+  margin: 18vh auto;
+  max-width: 480px;
+  padding: 22px;
+  text-align: center;
+  color: var(--muted);
+}
+.failure {
+  position: sticky;
+  top: var(--header);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-size: 14px;
+  padding: 12px;
+  color: var(--ink);
+  background: var(--tint);
+}
+.retry,
+.missing button {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 550;
+  gap: 6px;
+}
+main {
+  margin: 0 auto;
+  padding: clamp(34px, 4vw, 64px) 0 16vh;
+  width: min(1210px, 89%);
+  font-size: var(--size);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: start;
+}
+.languages {
+  margin-bottom: 1.55em;
+  font:
+    500 14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    sans-serif;
+  color: var(--muted);
+}
+.languages span {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.languages span::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--rule);
+}
+.languages span + span {
+  color: var(--accent);
+}
+article {
+  position: relative;
+}
+article::before {
+  content: '';
+  width: 1px;
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 3px;
+  background: var(--rule);
+}
+article > * {
+  margin: 0 0 1.24em;
+}
+.passage {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.passage[lang='en'] {
+  font:
+    400 1.03em/1.74 Georgia,
+    'Times New Roman',
+    serif;
+}
+.passage[lang='zh-CN'] {
+  font:
+    400 0.97em/1.9 'Songti SC',
+    'Noto Serif CJK SC',
+    'Source Han Serif SC',
+    'STSong',
+    'SimSun',
+    serif;
+}
+.heading {
+  margin-top: 2em;
+  margin-bottom: 0.9em;
+}
+.heading:first-child {
+  margin-top: 0;
+}
+.heading .passage {
+  font-size: 1.22em;
+  font-weight: 660;
+  line-height: 1.45;
+}
+.heading .passage[lang='zh-CN'] {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 1.12em;
+}
+.level-2 .passage {
+  font-size: 1.52em;
+  letter-spacing: -0.015em;
+}
+.level-2 .passage[lang='zh-CN'] {
+  font-size: 1.34em;
+}
+.level-1 {
+  margin-bottom: 1.5em;
+}
+.level-1 .passage {
+  font-size: 2.14em;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.level-1 .passage[lang='zh-CN'] {
+  font:
+    650 1.82em/1.42 'Songti SC',
+    'Noto Serif CJK SC',
+    'Source Han Serif SC',
+    'STSong',
+    'SimSun',
+    serif;
+  letter-spacing: -0.02em;
+}
+.quote .passage {
+  padding: 0 0.95em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.caption .passage,
+.row .passage {
+  font-size: 0.89em;
+  color: var(--muted);
+}
+.row {
+  padding-bottom: 0.45em;
+  margin-bottom: 0.45em;
+}
+.row .passage {
+  border-bottom: 1px solid var(--rule);
+}
+.item {
+  margin-bottom: 0.6em;
+}
+.item .passage {
+  padding-left: 1.5em;
+}
+.bullet {
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+code {
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.83em;
+}
+.passage code {
+  padding: 0.11em 0.32em;
+  border-radius: 4px;
+  white-space: break-spaces;
+  background: var(--soft);
+}
+pre {
+  position: relative;
+  padding: 1.15em 1.35em;
+  background: var(--soft);
+  border-radius: 9px;
+  line-height: 1.6;
+  overflow-x: auto;
+  tab-size: 4;
+}
+.placeholder {
+  padding-top: 0.42em;
+}
+.placeholder i {
+  height: 0.72em;
+  margin-bottom: 1em;
+  border-radius: 4px;
+  display: block;
+  background: var(--soft);
+}
+.level-1 .placeholder i {
+  height: 1.55em;
+}
+@media (max-width: 900px) {
+  main {
+    width: 92%;
+  }
+  .level-1 .passage {
+    font-size: 1.78em;
+  }
+  .level-1 .passage[lang='zh-CN'] {
+    font-size: 1.55em;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --gap: 24px;
+    --header: 56px;
+  }
+  .tools {
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .tools .brand span,
+  .controls:before {
+    display: none;
+  }
+  .source {
+    border-left: 0;
+    padding-left: 0;
+    max-width: 30vw;
+  }
+  .controls {
+    gap: 0;
+    padding-left: 0;
+  }
+  .status {
+    font-size: 12px;
+  }
+  main {
+    font-size: calc(var(--size) * 0.84);
+  }
+  .level-1 .passage {
+    font-size: 1.52em;
+  }
+  .level-1 .passage[lang='zh-CN'] {
+    font-size: 1.36em;
+  }
+  .heading .passage {
+    font-size: 1.18em;
+  }
+  .heading .passage[lang='zh-CN'] {
+    font-size: 1.09em;
+  }
+}

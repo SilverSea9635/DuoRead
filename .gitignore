@@ -1,0 +1,47 @@
+# Dependencies and build caches
+node_modules/
+.npm/
+.pnpm-store/
+.vite/
+.cache/
+*.tsbuildinfo
+.eslintcache
+
+# WXT generated files and packaged extensions
+.wxt/
+.output/
+dist/
+/*.zip
+*.crx
+*.xpi
+
+# Local settings and signing credentials
+.env*
+!.env.example
+!.env.*.example
+!.env.template
+web-ext.config.*
+!web-ext.config.example.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test runs and logs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+*.log
+
+# Editor and OS metadata
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
