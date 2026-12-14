@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { usePlatform } from '../../adapters/platform'
 import { onMounted, reactive, ref, watch } from 'vue'
 import { Eye, EyeOff, LoaderCircle, Check, ShieldCheck, PlugZap } from '@lucide/vue'
 import Brand from '../../components/Brand.vue'
-import { endpoint, initial, lockStorage, settings } from '../../core/settings'
+import { endpoint, initial } from '../../core/settings'
 import { complete } from '../../core/model'
 
+const platform = usePlatform()
 const config = reactive({ ...initial })
 const show = ref(false)
 const task = ref('')
@@ -31,7 +33,7 @@ function rememberOrigin() {
   }
 }
 onMounted(async () => {
-  const saved = (await settings()).config
+  const saved = (await platform.settings()).config
   Object.assign(config, saved)
   if (saved.base) {
     previous = endpoint(saved).origin
@@ -51,20 +53,23 @@ async function run(action: 'save' | 'test') {
   const value = { base: config.base.trim(), model: config.model.trim(), key: config.key.trim() }
   try {
     const { origin } = endpoint(value)
-    const allowed = await chrome.permissions.request({ origins: [origin] })
+    const allowed = await platform.authorize(origin)
     if (!allowed) throw new Error('需要允许访问该模型网站，才能发送翻译请求。')
     if (action === 'test') {
-      await complete(value, 'Reply with the single word OK.', 'Connection test')
+      await complete(
+        value,
+        'Reply with the single word OK.',
+        'Connection test',
+        undefined,
+        platform.request,
+      )
       feedback.value = '连接成功，模型已响应。'
     } else {
-      await lockStorage()
-      await chrome.storage.local.set({ config: value })
-      if (previous && previous !== origin)
-        await chrome.permissions.remove({ origins: [previous] }).catch(() => {})
+      await platform.saveConfig(value, previous)
       previous = origin
       rememberOrigin()
       show.value = false
-      feedback.value = '已保存。返回英文网页，点击对页即可翻译。'
+      feedback.value = '已保存。返回英文网页，打开对页即可翻译。'
     }
   } catch (e) {
     error.value = true

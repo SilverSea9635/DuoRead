@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlatform } from '../../adapters/platform'
 import { ref, onMounted } from 'vue'
 import {
   Settings2,
@@ -11,9 +12,9 @@ import {
   ChevronRight,
 } from '@lucide/vue'
 import Brand from '../../components/Brand.vue'
-import { hasPermission, settings } from '../../core/settings'
-import type { Launch, Reply, Mode, Selection } from '../../core/types'
+import type { Mode, Selection } from '../../core/types'
 
+const platform = usePlatform()
 const mode = ref<Mode>('fast')
 const model = ref('')
 const error = ref('')
@@ -22,31 +23,26 @@ const ready = ref(false)
 const configured = ref(false)
 
 onMounted(async () => {
-  const saved = await settings()
+  const saved = await platform.settings()
   mode.value = saved.mode
   model.value = saved.config.model
-  configured.value = !!model.value && (await hasPermission(saved.config).catch(() => false))
+  configured.value = !!model.value && (await platform.hasPermission(saved.config).catch(() => false))
   ready.value = true
 })
 
 function options() {
-  void chrome.runtime.openOptionsPage()
+  platform.showOptions()
 }
 async function choose(value: Mode) {
   mode.value = value
-  await chrome.storage.local.set({ mode: value })
+  await platform.saveMode(value)
 }
 async function start(selection: Selection) {
   if (!configured.value) return options()
   error.value = ''
   busy.value = selection
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-    if (!tab?.id || !/^https?:\/\//.test(tab.url || '')) throw new Error('请先打开要翻译的英文网页。')
-    const msg: Launch = { kind: 'launch', tab: tab.id, selection, mode: mode.value }
-    const response: Reply = await chrome.runtime.sendMessage(msg)
-    if (!response?.ok) throw new Error(response?.error || '请刷新网页后重试。')
-    window.close()
+    await platform.launch(selection, mode.value)
   } catch (e) {
     error.value = (e as Error).message
     busy.value = undefined

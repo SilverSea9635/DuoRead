@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePlatform } from '../../adapters/platform'
 import { onMounted, ref, watch } from 'vue'
 import {
   ArrowUpRight,
@@ -16,7 +17,7 @@ import Brand from '../../components/Brand.vue'
 import Passage from '../../components/Passage.vue'
 import { needsTranslation } from '../../core/translate'
 import { useReader } from './useReader'
-import './reader.css'
+const platform = usePlatform()
 
 const {
   job,
@@ -41,9 +42,9 @@ const dark = ref(matchMedia('(prefers-color-scheme: dark)').matches)
 const size = ref(19)
 const showFont = ref(false)
 const controls = ref<HTMLElement>()
-const settings = () => chrome.runtime.openOptionsPage()
+const settings = () => platform.showOptions()
 async function persist() {
-  await chrome.storage.local.set({ dark: dark.value, size: size.value })
+  await platform.savePreferences({ dark: dark.value, size: size.value })
 }
 function setSize(value: number) {
   size.value = Math.max(15, Math.min(value, 26))
@@ -61,12 +62,14 @@ watch(
   { immediate: true },
 )
 onMounted(async () => {
-  const prefs = await chrome.storage.local.get(['dark', 'size'])
+  const prefs = await platform.preferences()
   if (typeof prefs.dark === 'boolean') dark.value = prefs.dark
   if (typeof prefs.size === 'number') size.value = prefs.size
 })
-document.addEventListener('pointerdown', (e) => {
-  if (!controls.value?.contains(e.target as Node)) showFont.value = false
+onMounted(() => {
+  controls.value?.getRootNode().addEventListener('pointerdown', (e) => {
+    if (controls.value && !e.composedPath().includes(controls.value)) showFont.value = false
+  })
 })
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') showFont.value = false
@@ -78,8 +81,7 @@ document.addEventListener('keydown', (e) => {
     <div class="tools">
       <Brand />
       <button v-if="site" class="source" title="返回原文" @click="openSource">
-        <span>{{ site }}</span
-        ><ArrowUpRight :size="14" />
+        <span>{{ site }}</span><ArrowUpRight :size="14" />
       </button>
       <div class="status" role="status" v-if="job" :title="completed + ' / ' + count + ' 段'">
         <template v-if="busy"

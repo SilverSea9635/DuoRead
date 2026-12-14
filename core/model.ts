@@ -11,7 +11,32 @@ export class ModelError extends Error {
   }
 }
 
-export async function complete(config: Config, system: string, user: string, signal?: AbortSignal) {
+export type ModelRequest = (
+  url: string,
+  init: {
+    headers: Record<string, string>
+    body: string
+    signal: AbortSignal
+  },
+) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
+
+const post: ModelRequest = (url, init) =>
+  fetch(url, {
+    method: 'POST',
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    ...init,
+  })
+
+export async function complete(
+  config: Config,
+  system: string,
+  user: string,
+  signal?: AbortSignal,
+  request: ModelRequest = post,
+) {
   const { url } = endpoint(config)
   const controller = new AbortController()
   const abort = () => controller.abort()
@@ -21,13 +46,8 @@ export async function complete(config: Config, system: string, user: string, sig
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (config.key.trim()) headers.Authorization = 'Bearer ' + config.key.trim()
-    const response = await fetch(url, {
-      method: 'POST',
+    const response = await request(url, {
       headers,
-      credentials: 'omit',
-      redirect: 'error',
-      referrerPolicy: 'no-referrer',
-      cache: 'no-store',
       signal: controller.signal,
       body: JSON.stringify({
         model: config.model.trim(),

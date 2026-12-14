@@ -17,7 +17,7 @@ export type Article = {
   headings: string[]
   blocks: Block[]
 }
-export type Job = { mode: Mode; article: Article; sourceTab: number }
+export type Job = { mode: Mode; article: Article; sourceTab?: number }
 export type Guide = { domain: string; summary: string; terms: [string, string][] }
 export type TaskItem = { id: string; text: string }
 export type Batch = { items: TaskItem[]; section: string; context: string }

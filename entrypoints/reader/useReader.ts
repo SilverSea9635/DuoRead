@@ -1,6 +1,6 @@
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { analyze, needsTranslation, runBatches, schedule } from '../../core/translate'
-import { settings, hasPermission } from '../../core/settings'
+import { usePlatform } from '../../adapters/platform'
 import type { Job, Progress, Guide, Mode } from '../../core/types'
 
 export function useReader() {
@@ -19,13 +19,13 @@ export function useReader() {
   const progress = computed(() => (count.value ? Math.floor((completed.value / count.value) * 100) : 100))
   const busy = computed(() => phase.value !== 'idle')
   const site = computed(() => job.value && new URL(job.value.article.url).hostname.replace(/^www\./, ''))
-  let cacheKey = ''
+  const platform = usePlatform()
   let controller: AbortController | undefined
   let write = Promise.resolve()
   const save = () => {
     const state: Progress = { done: { ...done }, guide: guide.value }
     write = write
-      .then(() => chrome.storage.session.set({ [cacheKey]: state }))
+      .then(() => platform.saveProgress(state))
       .catch(() => {
         warning.value = '当前浏览器会话存储空间不足，刷新后可能需要重新翻译。'
       })
@@ -43,24 +43,32 @@ export function useReader() {
     fail.value = ''
     Object.keys(failed).forEach((id) => delete failed[id])
     try {
-      const { config } = await settings()
-      if (!(await hasPermission(config))) throw new Error('请先在设置中授权访问模型接口。')
+      const { config } = await platform.settings()
+      if (!(await platform.hasPermission(config))) throw new Error('请先在设置中授权访问模型接口。')
       if (mode.value === 'pro' && !guide.value) {
         phase.value = 'analyze'
-        guide.value = await analyze(config, article, signal)
+        guide.value = await analyze(config, article, signal, platform.request)
         save()
       }
       phase.value = 'translate'
-      await runBatches(config, article, queue, guide.value, signal, {
-        success(items) {
-          Object.assign(done, items)
-          save()
+      await runBatches(
+        config,
+        article,
+        queue,
+        guide.value,
+        signal,
+        {
+          success(items) {
+            Object.assign(done, items)
+            save()
+          },
+          failure(items, message) {
+            for (const item of items) failed[item.id] = true
+            fail.value = message
+          },
         },
-        failure(items, message) {
-          for (const item of items) failed[item.id] = true
-          fail.value = message
-        },
-      })
+        platform.request,
+      )
     } catch (e) {
       fail.value = (e as Error).message
     } finally {
@@ -70,30 +78,16 @@ export function useReader() {
   }
 
   async function openSource() {
-    const current = job.value
-    if (!current) return
-    try {
-      const source = await chrome.tabs.get(current.sourceTab)
-      if (source.url !== current.article.url) throw new Error()
-      await chrome.tabs.update(current.sourceTab, { active: true })
-      await chrome.windows.update(source.windowId, { focused: true })
-    } catch {
-      await chrome.tabs.create({ url: current.article.url })
-    }
+    if (job.value) await platform.openSource(job.value)
   }
 
   onMounted(async () => {
     try {
-      const tab = await chrome.tabs.getCurrent()
-      cacheKey = 'progress:' + tab?.id
-      const key = 'job:' + tab?.id
-      const snapshot = await chrome.storage.session.get([key, cacheKey])
-      const task = snapshot[key] as Job | undefined
+      const { job: task, progress: saved } = await platform.loadReader()
       if (!task) throw new Error('当前阅读任务已结束。请回到英文网页，点击对页重新翻译。')
       job.value = task
       mode.value = task.mode
       document.title = (task.article.title || site.value) + ' · 对页'
-      const saved = snapshot[cacheKey] as Progress | undefined
       Object.assign(done, saved?.done)
       guide.value = saved?.guide
       phase.value = 'idle'

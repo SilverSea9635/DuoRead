@@ -1,12 +1,6 @@
-import type { Config, Mode } from './types'
+import type { Config } from './types'
 
 export const initial: Config = { base: '', key: '', model: '' }
-export const lockStorage = () => chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
-
-export async function settings(): Promise<{ config: Config; mode: Mode }> {
-  const { config, mode } = await chrome.storage.local.get(['config', 'mode'])
-  return { config: (config as Config | undefined) ?? { ...initial }, mode: mode === 'pro' ? 'pro' : 'fast' }
-}
 
 export function endpoint(config: Config) {
   let url: URL
@@ -25,8 +19,4 @@ export function endpoint(config: Config) {
   if (!config.key.trim() && !loopback) throw new Error('请填写 API Key。')
   const base = url.href.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')
   return { url: base + '/chat/completions', origin: url.protocol + '//' + url.hostname + '/*' }
-}
-
-export function hasPermission(config: Config) {
-  return chrome.permissions.contains({ origins: [endpoint(config).origin] })
 }

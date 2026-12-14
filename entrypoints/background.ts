@@ -1,5 +1,5 @@
 import { defineBackground } from 'wxt/utils/define-background'
-import { lockStorage } from '../core/settings'
+import { lockStorage } from '../adapters/chrome'
 import type { Extract, Job, Launch, Reply, Submit } from '../core/types'
 
 async function launch(msg: Launch): Promise<Reply> {

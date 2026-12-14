@@ -21,7 +21,7 @@ manifest.host_permissions = ['https://mock.invalid/*']
 await writeFile(path.join(ext, 'manifest.json'), JSON.stringify(manifest))
 
 const ctx = await chromium.launchPersistentContext(path.join(tmp, 'profile'), {
-  headless: true,
+  headless: process.env.HEADED !== '1',
   channel: 'chromium',
   colorScheme: 'light',
   viewport: { width: 1360, height: 900 },
